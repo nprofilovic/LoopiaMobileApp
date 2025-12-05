@@ -1,33 +1,70 @@
 import { Tabs } from 'expo-router';
+import { FileText, Home, Settings, Users } from 'lucide-react-native';
 import React from 'react';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: '#E31E24',
+        tabBarInactiveTintColor: '#64748B',
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 1,
+          borderTopColor: '#E2E8F0',
+          height: 70, // ✅ POVEĆANO sa 60 na 70
+          paddingBottom: 16, // ✅ POVEĆANO sa 8 na 16
+          paddingTop: 8,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Početna',
+          tabBarIcon: ({ color, size }) => (
+            <Home width={size} height={size} color={color} />
+          ),
         }}
       />
+      
       <Tabs.Screen
-        name="explore"
+        name="clients"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Klijenti',
+          tabBarIcon: ({ color, size }) => (
+            <Users width={size} height={size} color={color} />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
+        name="invoices"
+        options={{
+          title: 'Računi',
+          tabBarIcon: ({ color, size }) => (
+            <FileText width={size} height={size} color={color} />
+          ),
+          tabBarBadge: 4,
+          tabBarBadgeStyle: {
+            backgroundColor: '#F59E0B',
+            fontSize: 10,
+          },
+        }}
+      />
+      
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Više',
+          tabBarIcon: ({ color, size }) => (
+            <Settings width={size} height={size} color={color} />
+          ),
         }}
       />
     </Tabs>
