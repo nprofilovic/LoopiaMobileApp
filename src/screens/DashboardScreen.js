@@ -1,5 +1,5 @@
 // src/screens/DashboardScreen.js
-import { useRouter } from 'expo-router'; // ✅ IZMENA - umesto useNavigation
+import { useRouter } from 'expo-router';
 import { Bell, FileText, Menu, Server, Users } from 'lucide-react-native';
 import React, { useState } from 'react';
 import {
@@ -15,7 +15,7 @@ import LoopiaLogo from '../components/LoopiaLogo';
 import StatCard from '../components/StatCard';
 
 const DashboardScreen = () => {
-  const router = useRouter(); // ✅ IZMENA - umesto navigation
+  const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
   // Mock data
@@ -26,27 +26,33 @@ const DashboardScreen = () => {
     unpaidAmount: '€2,340',
   });
 
-  const [recentActivities] = useState([
+  const [upcomingInvoices] = useState([
     {
       id: 1,
       client: 'Petar Petrović',
-      action: 'Novi račun kreiran',
-      time: '2 sata',
-      color: 'red',
+      invoiceNumber: 'INV-2024-001',
+      amount: '€35.00',
+      dueDate: '05.12.2024',
+      daysLeft: 2,
+      status: 'urgent',
     },
     {
       id: 2,
       client: 'Marko Marković',
-      action: 'Uplata primljena',
-      time: '5 sati',
-      color: 'green',
+      invoiceNumber: 'INV-2024-002',
+      amount: '€120.00',
+      dueDate: '10.12.2024',
+      daysLeft: 7,
+      status: 'soon',
     },
     {
       id: 3,
       client: 'Ana Anić',
-      action: 'Email nalog kreiran',
-      time: '1 dan',
-      color: 'purple',
+      invoiceNumber: 'INV-2024-003',
+      amount: '€45.00',
+      dueDate: '12.12.2024',
+      daysLeft: 9,
+      status: 'normal',
     },
   ]);
 
@@ -57,16 +63,16 @@ const DashboardScreen = () => {
     }, 1000);
   };
 
-  const getActivityColor = (color) => {
-    switch (color) {
-      case 'red':
-        return { bg: '#FEE2E2', dot: '#E31E24' };
-      case 'green':
-        return { bg: '#D1FAE5', dot: '#10B981' };
-      case 'purple':
-        return { bg: '#EDE9FE', dot: '#8B5CF6' };
+  const getInvoiceStatusColor = (status) => {
+    switch (status) {
+      case 'urgent':
+        return { bg: '#FEE2E2', dot: '#EF4444', text: 'Hitno' };
+      case 'soon':
+        return { bg: '#FEF3C7', dot: '#F59E0B', text: 'Uskoro' };
+      case 'normal':
+        return { bg: '#DBEAFE', dot: '#3B82F6', text: 'Na čekanju' };
       default:
-        return { bg: '#F1F5F9', dot: '#64748B' };
+        return { bg: '#F1F5F9', dot: '#64748B', text: 'Nepoznato' };
     }
   };
 
@@ -88,7 +94,7 @@ const DashboardScreen = () => {
             </TouchableOpacity>
             <TouchableOpacity 
               style={styles.iconButton}
-              onPress={() => router.push('/(tabs)/settings')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/settings')}
             >
               <Menu width={20} height={20} color="#64748B" />
             </TouchableOpacity>
@@ -109,7 +115,7 @@ const DashboardScreen = () => {
               title="Ukupno Klijenata"
               value={stats.totalClients.toString()}
               colors={['#E31E24', '#C11117']}
-              onPress={() => router.push('/(tabs)/clients')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/clients')}
               style={styles.statCard}
             />
             <StatCard
@@ -117,7 +123,7 @@ const DashboardScreen = () => {
               title="Računi (ovaj mesec)"
               value={stats.invoicesThisMonth.toString()}
               colors={['#10B981', '#059669']}
-              onPress={() => router.push('/(tabs)/invoices')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/invoices')}
               style={styles.statCard}
             />
           </View>
@@ -131,11 +137,11 @@ const DashboardScreen = () => {
               style={styles.statCard}
             />
             <StatCard
-              icon={FileText} // ✅ DODATO
+              icon={FileText}
               title="Neplaćeno"
               value={stats.unpaidAmount}
               colors={['#F59E0B', '#D97706']}
-              onPress={() => router.push('/(tabs)/invoices')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/invoices')}
               style={styles.statCard}
             />
           </View>
@@ -147,7 +153,7 @@ const DashboardScreen = () => {
           <View style={styles.quickActionsContainer}>
             <TouchableOpacity
               style={styles.quickActionButton}
-              onPress={() => router.push('/(tabs)/clients')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/clients')}
             >
               <View style={[styles.quickActionIcon, { backgroundColor: '#FEE2E2' }]}>
                 <Users width={28} height={28} color="#E31E24" />
@@ -157,7 +163,7 @@ const DashboardScreen = () => {
 
             <TouchableOpacity
               style={styles.quickActionButton}
-              onPress={() => router.push('/(tabs)/invoices')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/invoices')}
             >
               <View style={[styles.quickActionIcon, { backgroundColor: '#D1FAE5' }]}>
                 <FileText width={28} height={28} color="#10B981" />
@@ -167,7 +173,7 @@ const DashboardScreen = () => {
 
             <TouchableOpacity
               style={styles.quickActionButton}
-              onPress={() => router.push('/(tabs)/clients')} // ✅ IZMENA
+              onPress={() => router.push('/(tabs)/clients')}
             >
               <View style={[styles.quickActionIcon, { backgroundColor: '#EDE9FE' }]}>
                 <Server width={28} height={28} color="#8B5CF6" />
@@ -177,33 +183,50 @@ const DashboardScreen = () => {
           </View>
         </View>
 
-        {/* Recent Activities */}
+        {/* Upcoming Invoices */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Nedavne Aktivnosti</Text>
-          <View style={styles.activitiesContainer}>
-            {recentActivities.map((activity) => {
-              const colors = getActivityColor(activity.color);
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Računi na Naplatu</Text>
+            <TouchableOpacity onPress={() => router.push('/(tabs)/invoices')}>
+              <Text style={styles.seeAllText}>Vidi sve</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.invoicesContainer}>
+            {upcomingInvoices.map((invoice) => {
+              const statusInfo = getInvoiceStatusColor(invoice.status);
               return (
-                <View key={activity.id} style={styles.activityItem}>
+                <TouchableOpacity 
+                  key={invoice.id} 
+                  style={styles.invoiceItem}
+                  onPress={() => router.push('/(tabs)/invoices')}
+                  activeOpacity={0.7}
+                >
                   <View
                     style={[
-                      styles.activityIconContainer,
-                      { backgroundColor: colors.bg },
+                      styles.invoiceIconContainer,
+                      { backgroundColor: statusInfo.bg },
                     ]}
                   >
                     <View
                       style={[
-                        styles.activityDot,
-                        { backgroundColor: colors.dot },
+                        styles.invoiceDot,
+                        { backgroundColor: statusInfo.dot },
                       ]}
                     />
                   </View>
-                  <View style={styles.activityContent}>
-                    <Text style={styles.activityClient}>{activity.client}</Text>
-                    <Text style={styles.activityAction}>{activity.action}</Text>
+                  <View style={styles.invoiceContent}>
+                    <Text style={styles.invoiceClient}>{invoice.client}</Text>
+                    <Text style={styles.invoiceNumber}>{invoice.invoiceNumber}</Text>
                   </View>
-                  <Text style={styles.activityTime}>{activity.time}</Text>
-                </View>
+                  <View style={styles.invoiceRight}>
+                    <Text style={styles.invoiceAmount}>{invoice.amount}</Text>
+                    <Text style={styles.invoiceDue}>
+                      {invoice.daysLeft === 0 ? 'Danas' : 
+                       invoice.daysLeft === 1 ? 'Sutra' :
+                       `${invoice.daysLeft} dana`}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
               );
             })}
           </View>
@@ -283,11 +306,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 24,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
     color: '#1E293B',
-    marginBottom: 12,
+  },
+  seeAllText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#E31E24',
   },
   quickActionsContainer: {
     flexDirection: 'row',
@@ -316,21 +349,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#475569',
   },
-  activitiesContainer: {
+  invoicesContainer: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
   },
-  activityItem: {
+  invoiceItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#F1F5F9',
   },
-  activityIconContainer: {
+  invoiceIconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -338,27 +371,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 12,
   },
-  activityDot: {
+  invoiceDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
   },
-  activityContent: {
+  invoiceContent: {
     flex: 1,
   },
-  activityClient: {
+  invoiceClient: {
     fontSize: 14,
     fontWeight: '600',
     color: '#1E293B',
     marginBottom: 2,
   },
-  activityAction: {
+  invoiceNumber: {
     fontSize: 12,
     color: '#64748B',
   },
-  activityTime: {
+  invoiceRight: {
+    alignItems: 'flex-end',
+  },
+  invoiceAmount: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1E293B',
+    marginBottom: 2,
+  },
+  invoiceDue: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: '#64748B',
   },
   bottomSpacing: {
     height: 32,
